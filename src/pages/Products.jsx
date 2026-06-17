@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import img1 from '../assets/images/img-1.jfif';
 import img2 from '../assets/images/img-2.jfif';
 import img3 from '../assets/images/img-3.jfif';
@@ -9,6 +9,10 @@ import img7 from '../assets/images/img-7.jfif';
 import img8 from '../assets/images/img-8.jfif';
 import img9 from '../assets/images/img-9.jfif';
 import { Link } from 'react-router';
+import { deleteProduct, getProduct } from '../services/utils/productService';
+import ProductForm from './productForm';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router';
 
 const initialState = [
     {id: 1, name: 'Full Hand T-Shirt', price: '$500', brand: 'U.S Polo', img: img1},
@@ -24,18 +28,51 @@ const initialState = [
 ];
 
 const Products = () => {
-     const [products, setProducts] = useState(initialState);
+    // const [products, setProducts] = useState(initialState);    
+    const [products, setProducts] = useState([]);  
+    const dispatch = useDispatch();  
+    const navigate = useNavigate();
     console.log(products);
+
+    const handleDelete = async (prodId) => {
+        // const deleteProduct = products.filter((item)=> item.id !== prodId);
+        // setProducts(deleteProduct);
+         const deleteData = await deleteProduct(prodId);
+         setProducts(deleteData?.data);
+         console.log(deleteData);
+        // const response = await fetch(`${import.meta.env.VITE_BACKEND_URI}/api/delete-product/2`, deleteMethod(prodId));
+        // const result = await response.json();
+    }
+
+    const handleEdit = (prod) => {
+        dispatch({type: 'products/getSingleProduct', payload: prod});
+        navigate(`edit-product/${prod.id}`);
+    }
+
+    const getDatas = async () => {        
+        const fetchData = await getProduct();
+        setProducts(fetchData.data)           
+    }
+
+    useEffect(()=>{
+        getDatas()
+    },[])
 
   return (
     <>
     <h3 className='products-list'>Products List</h3>
+    <Link to={'/add-product'}><button>Add Product</button></Link>
             <div className="products">
-                {products.map((item)=> (
-                    <Link to={`${item.id}`}>
+                {products.length !== 0 ? products.map((item)=> (
                     <div className="card" key={item.id}>
                         <div className='card-header'>
-                            <img src={item.img} alt="" />
+                            <Link to={`${item.id}`}>
+                                <img src={`${import.meta.env.VITE_BACKEND_URI}${item.img}`} alt="" />
+                            </Link>
+                            <div className="actions">
+                                <button onClick={()=>handleEdit(item)}>Edit</button>
+                                <button onClick={()=>handleDelete(item.id)}>Delete</button>
+                            </div>
                         </div>
                         <div className='card-body'>
                             <div className='card-content'>
@@ -45,9 +82,9 @@ const Products = () => {
                             </div>
                             <div className='add-to-cart'>🛒</div>
                         </div>
-                    </div>
-                    </Link>
-                ))}               
+                    </div>                    
+                )) : <h3>No Record Found</h3>
+            }               
             </div> 
     </>
   )

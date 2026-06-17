@@ -12,10 +12,7 @@ const Home = () => {
         </div>
         <main>  
             <Products />                                            
-        </main>        
-         <footer>
-            Copyright 2026 <Link to='/'><span>CGS React</span></Link> All Rights Reserved
-         </footer>
+        </main>                
     </div>
   )
 }
