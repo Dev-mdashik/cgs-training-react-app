@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import { addProduct, getProduct } from '../services/utils/productService';
-import { Link, useNavigate } from 'react-router';
+import { addProduct, getProduct, getProductById, updateProduct } from '../services/utils/productService';
+import { Link, useNavigate, useParams } from 'react-router';
 import { useSelector } from 'react-redux';
 
 
@@ -8,28 +8,31 @@ const initialState = {
     name: '',
     price: 0,
     brand: '',
+    category: '',
     img: '',
 }
 
-const ProductForm = () => {
-    const [products, setProducts] = useState([]);
-    const [input, setInput] = useState(initialState);
+const categories = ['Clothes','Electronics','Others'];
+
+const ProductForm = () => {    
+    const [input, setInput] = useState(initialState);    
     const navigate = useNavigate();
+    const params = useParams()
+    const {id} = params;
     const singleProduct = useSelector((state)=> state.productSlice.singleProduct);
-    console.log('selector',singleProduct)
 
     
-    const getDatas = async () => {        
-        const fetchData = await getProduct();
-        setProducts(fetchData.data)           
+    const getDatas = async () => {  
+        if(id){
+            const getProduct = await getProductById(id);
+            if(getProduct?.data){
+                setInput(getProduct.data)
+            }            
+        }                    
     }
-    
+      
     useEffect(()=>{
-        if(singleProduct.id){
-            setInput(singleProduct);
-        } else {        
-            getDatas()
-        }
+        getDatas()
     },[])
 
     const handleChange = (e) => {
@@ -39,22 +42,20 @@ const ProductForm = () => {
                 ...prevInput, [name] : value
             }
         })
-    }    
+    }       
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if(!singleProduct.id){        
-            try{
-                const newId = products.length + 1;
-                await addProduct({id: newId, ...input});
+        if(id){        
+            try{                
+                await updateProduct(id, input);
                 navigate('/');
             } catch (e) {
                 console.error(e.message)
             }
         } else {
-             try{
-                const newId = products.length + 1;
-                await addProduct({id: newId, ...input});
+             try{                
+                await addProduct(input);
                 navigate('/');
             } catch (e) {
                 console.error(e.message)
@@ -62,8 +63,7 @@ const ProductForm = () => {
         }
     }
 
-    console.log(input);
-    console.log(products);
+    console.log(input);    
     
 
   return (
@@ -83,11 +83,20 @@ const ProductForm = () => {
                 <input type="text" name='brand' id='brand' onChange={handleChange} value={input.brand} />
             </div>
             <div className="form-group">
+                <label htmlFor="category">category</label>
+                <select name="category" id="category" onChange={handleChange} value={input.category}>
+                    <option value="">Select category</option>
+                    {categories.map((item, i)=>(
+                        <option value={item} key={i}>{item}</option>
+                    ))}
+                </select>                
+            </div>
+            <div className="form-group">
                 <label htmlFor="img">Image upload</label>
                 <input type="file" name='img' id='img' onChange={handleChange} />
                 {singleProduct.id && <img src={`${import.meta.env.VITE_BACKEND_URI}${input.img}`} />}
             </div>
-            <button>{singleProduct.id ? 'Edit Product' : 'Add Product'}</button>
+            <button>{id ? 'Edit Product' : 'Add Product'}</button>
         </form>
     </div>
   )

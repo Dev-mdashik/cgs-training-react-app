@@ -26,7 +26,7 @@ nav {
     background-image: linear-gradient(122deg, #fbc9c8, #f9b9b7, #f7a5a7);
 }
 
-nav button {
+nav button.nav-btn {
     display: none;
 }
 

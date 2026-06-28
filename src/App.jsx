@@ -7,9 +7,15 @@ import Products from './pages/Products';
 import Header from './layouts/Header';
 import Footer from './layouts/Footer';
 import ProductForm from './pages/ProductForm';
+import Login from './pages/Login';
+import Unauthorized from './pages/Unauthorized';
+import { useAuth } from './context/AuthContext';
 
 function App() {
   const [count, setCount] = useState(0)
+  const {user} = useAuth();  
+
+  console.log('role', user?.role === 'admin')
 
   return (
     <>
@@ -17,14 +23,14 @@ function App() {
         <Header /> 
         <section className='wrapper'>
           <Routes>          
+            <Route path='login' element={<Login />} />                                                    
             <Route index path='/' element={<Home />} />                          
-            <Route path='products' element={<Home />} />                                                    
-            <Route path='add-product' element={<ProductForm />} />                 
-            <Route path='edit-product/:id' element={<ProductForm />} />                 
-            {/* <Route path='products' element={<Home />} >                                                    
-              <Route path='add-product' element={<ProductForm />} />    
-            </Route>   */}
-            <Route path='*' element={<h1>Not Found</h1>} />
+            <Route path='products' element={<Home />} />
+            {/* Admin Access Only */}
+            <Route path='/add-product' element={user?.role === 'admin' ? <ProductForm /> : <Unauthorized />} />                 
+            <Route path='/edit-product/:id' element={user?.role === 'admin' ? <ProductForm /> : <Unauthorized />} />              
+            
+            <Route path='*' element={<h1>Not Found</h1>} />                  
           </Routes>
         </section>       
         <Footer />
