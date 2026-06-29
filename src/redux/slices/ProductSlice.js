@@ -1,8 +1,9 @@
-import {createSlice} from "@reduxjs/toolkit";
+import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
     products: [],
-    singleProduct: {}
+    singleProduct: {},
+    search: ''
 }
 
 export const ProductSlice = createSlice({
@@ -11,9 +12,12 @@ export const ProductSlice = createSlice({
     reducers: {
         getSingleProduct: (state, action) => {
             state.singleProduct = action.payload;
+        },
+        searchProducts: (state, action) => {
+            state.search = action.payload;
         }
     }
 })
 
-export const {getSingleProduct} = ProductSlice.actions;
+export const { getSingleProduct, searchProducts } = ProductSlice.actions;
 export default ProductSlice.reducer;

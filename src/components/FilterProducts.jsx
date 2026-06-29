@@ -17,33 +17,50 @@ const FilterProducts = ({category, brand, minPrice, maxPrice, allBrands, setCate
   return (
     <>
         <div className="filter-products">
-            <div className="card">
-                <div className="category">   
-                    <label htmlFor="category">Category</label>
-                     <select name="category" value={category} onChange={(e)=>setCategory((e.target.value))}>
-                        <option value={''}>Select Category</option>
-                        {categories.map((cat)=>(
-                            <option key={cat} value={cat}>{cat}</option>
-                        ))}
-                    </select>                                 
-                    {/* <input type="text" name='category' onChange={(e)=>setCategory(e.target.value)} value={category} /> */}
+            <div className="filter-card">
+                <div className="filter-header">
+                    <h4>Filters</h4>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="filter-header-icon"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
                 </div>
-                <div className="brand">                
-                    <label htmlFor="brand">Brand</label>
-                    {allBrands.length !== 0 ? allBrands.map((b,i)=>(    
-                        <Fragment key={i}>
-                            <label htmlFor={b}>{b}</label>
-                            <input id={b} type="checkbox" name='brand' onChange={handleBrand} value={b} checked={brand.includes(b)} />
-                        </Fragment>
-                    )): null}
+                
+                <div className="filter-section">   
+                    <label htmlFor="category" className="filter-label">Category</label>
+                    <div className="select-wrapper">
+                        <select name="category" id="category" className="filter-select" value={category} onChange={(e)=>setCategory((e.target.value))}>
+                            <option value={''}>All Categories</option>
+                            {categories.map((cat)=>(
+                                <option key={cat} value={cat}>{cat}</option>
+                            ))}
+                        </select>
+                    </div>
                 </div>
-                <div className="min-price">                
-                    <label htmlFor="minPrice">Min Price</label>
-                    <input type="text" name='minPrice' onChange={(e)=>setMinPrice(e.target.value)} value={minPrice} />
+
+                <div className="filter-section">                
+                    <label className="filter-label">Brands</label>
+                    <div className="brands-list-container">
+                        {allBrands && allBrands.length !== 0 ? allBrands.map((b,i)=>(    
+                            <label key={i} className="checkbox-container" htmlFor={b}>
+                                <input id={b} type="checkbox" name='brand' onChange={handleBrand} value={b} checked={brand.includes(b)} />
+                                <span className="checkbox-checkmark"></span>
+                                <span className="checkbox-label">{b}</span>
+                            </label>
+                        )): <span className="no-brands-text">No brands available</span>}
+                    </div>
                 </div>
-                <div className="max-price">                
-                    <label htmlFor="maxPrice">Max Price</label>
-                    <input type="text" name='maxPrice' onChange={(e)=>setMaxPrice(e.target.value)} value={maxPrice} />
+
+                <div className="filter-section price-range-section">                
+                    <label className="filter-label">Price Range</label>
+                    <div className="price-inputs">
+                        <div className="price-input-wrapper">
+                            <span className="price-currency">$</span>
+                            <input type="text" name='minPrice' placeholder="Min" onChange={(e)=>setMinPrice(e.target.value)} value={minPrice} className="price-field" />
+                        </div>
+                        <span className="price-divider">-</span>
+                        <div className="price-input-wrapper">
+                            <span className="price-currency">$</span>
+                            <input type="text" name='maxPrice' placeholder="Max" onChange={(e)=>setMaxPrice(e.target.value)} value={maxPrice} className="price-field" />
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

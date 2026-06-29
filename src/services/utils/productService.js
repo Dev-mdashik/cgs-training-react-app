@@ -1,8 +1,8 @@
 import { productApi } from "../api/productApi"
 import { postMethod, deleteMethod, getMethod, putMethod } from "../httpMethods";
 
-export const getProduct = async (page, limit, category, brand, minPrice, maxPrice) => {
-    const response = await fetch(`${import.meta.env.VITE_BACKEND_URI}${productApi.getProduct}?category=${category}&brand=${brand.join(',')}&minPrice=${minPrice}&maxPrice=${maxPrice}&page=${page}&limit=${limit}`, getMethod());
+export const getProduct = async (page, limit, search, category, brand, minPrice, maxPrice) => {
+    const response = await fetch(`${import.meta.env.VITE_BACKEND_URI}${productApi.getProduct}?search=${search}&category=${category}&brand=${brand.join(',')}&minPrice=${minPrice}&maxPrice=${maxPrice}&page=${page}&limit=${limit}`, getMethod());
     const result = await response.json();
     return result;
 }
